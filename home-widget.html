@@ -3234,7 +3234,7 @@ window.__nav = qs => { const inner = window.parent !== window && /[?&]inner=1/.t
     const nx = FN === '1' ? 2 : 1, app = /[?&]app=1/.test(location.search) ? '&app=1' : '';
     document.documentElement.classList.add('fended');   // 딤이 뜨면 위 [종료] 버튼은 숨김
     const el = document.createElement('div'); el.className = 'fend';
-    el.innerHTML = again ? `<p>${title}</p><button class="again dark">다시 재생</button><button class="home light">나가기</button><button class="go dark">Flow ${nx} 재생하기</button>`   // 중단: [다시 재생] [나가기(흰색)] [Flow ○ 재생하기(맨 아래)]
+    el.innerHTML = again ? `<p>${title}</p><button class="home light">나가기</button><button class="again dark">다시 재생</button><button class="go dark">Flow ${nx} 재생하기</button>`   // 중단: [나가기(흰색, 맨 위)] [다시 재생] [Flow ○ 재생하기]
       : `<p>${title}</p><button class="go">Flow ${nx} 재생하기</button><button class="home">나가기</button>`;
     ph.appendChild(el); void el.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
     if (again) el.querySelector('.again').onclick = () => __nav('flow=' + FN + app);
