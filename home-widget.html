@@ -1353,7 +1353,7 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;animation:tshim 1.4s ease-in-out infinite alternate}
   @keyframes tshim{from{background-position:100% 0}to{background-position:0 0}}
   /* 마우스 커서 — 모바일 터치처럼: 흰 원 + 바깥 4px 검은 딤(뒷배경 블러). 기본 커서는 숨기고 원이 마우스를 따라다닌다 */
-  html,body,*{cursor:none!important}
+  .phone,.phone *{cursor:none!important}   /* 커스텀 커서는 앱 화면 위에서만 — 바깥은 기본 마우스 */
   .mcur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;z-index:2147483647;
     background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .15s;will-change:transform}
   .mcur.on{opacity:1}
@@ -3091,7 +3091,7 @@
 /* 마우스 커서 원 (뒷배경 블러가 필요해 이미지 커서 대신 요소로) */
 (() => {
   const c = document.createElement('div'); c.className = 'mcur'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
-  document.addEventListener('mousemove', e => { c.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; c.classList.add('on'); }, { passive: true });
+  document.addEventListener('mousemove', e => { c.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; c.classList.toggle('on', !!(e.target.closest && e.target.closest('#phone'))); }, { passive: true });   // 앱 화면 위에 있을 때만 보임
   document.addEventListener('mouseleave', () => c.classList.remove('on'));
   window.addEventListener('blur', () => c.classList.remove('on'));
 })();
