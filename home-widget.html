@@ -1645,7 +1645,7 @@
     if (window.__ready) render();
     document.getElementById('cap').textContent = v !== 'a' ? '페르소나 · 서윤(만 26세) 사회초년생 2년차 · 세후 월 248만원 · 자취 월세 85 + 관리비 18만원 · 내년 전세 목표' : 'iPhone Pro · 402 × 874pt';
     document.querySelectorAll('.toolbar button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === real));
-    history.replaceState(null, '', location.pathname + location.search + '#' + real);
+    
     document.getElementById('screen').scrollTop = 0;
     if (E) setTimeout(() => kbBurst(document.getElementById('ask')), 450);   // 첫 진입: 입력창 라인 한 바퀴
     requestAnimationFrame(buildGlass);
@@ -3132,7 +3132,7 @@ window.__nav = qs => { const inner = window.parent !== window && /[?&]inner=1/.t
 (() => {
   const FN0 = (location.search.match(/[?&]flow=(\d)/) || [])[1];
   const start = FN => {   // 시연 시작 (주소에 flow=가 있으면 열자마자, 처음 화면에서 탭을 누르면 다시 불러오지 않고 그 자리에서)
-  if (!/[?&]inner=1/.test(location.search)) history.replaceState(null, '', location.pathname + (/[?&]app=1/.test(location.search) ? '?app=1' : '') + location.hash);   // 새로고침하면 다시 처음 상태
+  history.replaceState(null, '', location.pathname + '?flow=' + FN + (/[?&]app=1/.test(location.search) ? '&app=1' : '') + location.hash);   // 주소에 flow=N을 남긴다 → 이 주소를 보내면 받은 사람도 바로 이 Flow부터
   const ph = document.getElementById('phone'), sc = document.getElementById('screen'), mg = document.getElementById('msgs');
   const fc = document.getElementById('flowctl'); fc && fc.querySelectorAll('[data-flow]').forEach(b => b.setAttribute('aria-pressed', b.dataset.flow === 'f' + FN));
   let halted = false, ended = false;
@@ -3145,7 +3145,8 @@ window.__nav = qs => { const inner = window.parent !== window && /[?&]inner=1/.t
   const place = (x, y) => { pos = { x, y }; cur.style.transform = `translate(${x}px,${y}px)`; };
   const at = (el, fx = .5, fy = .5, dx = 0, dy = 0, txt) => { const ch = el.closest('.chat'), p = (ch || ph).getBoundingClientRect(), s = k();   // 채팅 안이면 채팅창 기준 (올라오는 중이어도 최종 위치로)
     let r = el.getBoundingClientRect(); if (txt) { const rg = document.createRange(); rg.selectNodeContents(el); r = rg.getBoundingClientRect(); }   // 글자가 차지한 영역만
-    return { x: (r.left - p.left + r.width * fx) / s + dx, y: (r.top - p.top + r.height * fy) / s + dy }; };
+    const ox = ch ? ch.offsetLeft : 0, oy = ch ? ch.offsetTop : 0;   // 채팅창이 폰 안에서 놓인 자리 (모바일은 위로 50px 올라가 있음) — 이걸 더해야 폰 기준 좌표가 맞다
+    return { x: (r.left - p.left + r.width * fx) / s + dx + ox, y: (r.top - p.top + r.height * fy) / s + dy + oy }; };
   const move = async (x, y, ms) => { if (ms == null) ms = Math.min(1100, Math.max(450, Math.hypot(x - pos.x, y - pos.y) * 2.4));
     cur.style.transition = `transform ${ms}ms cubic-bezier(.45,.05,.25,1), opacity .3s`; place(x, y); await sleep(ms + 60); };
   const moveTo = (el, o = {}) => { cur.classList.add('on'); const q = at(el, o.fx ?? .5, o.fy ?? .5, o.dx || 0, o.dy || 0, o.txt); return move(q.x, q.y, o.ms); };
