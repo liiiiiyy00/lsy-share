@@ -3142,8 +3142,8 @@ window.__nav = qs => { const inner = window.parent !== window && /[?&]inner=1/.t
   history.replaceState(null, '', location.pathname + '?flow=' + FN + (/[?&]app=1/.test(location.search) ? '&app=1' : '') + location.hash);   // 주소에 flow=N을 남긴다 → 이 주소를 보내면 받은 사람도 바로 이 Flow부터
   const ph = document.getElementById('phone'), sc = document.getElementById('screen'), mg = document.getElementById('msgs');
   const fc = document.getElementById('flowctl'); fc && fc.querySelectorAll('[data-flow]').forEach(b => b.setAttribute('aria-pressed', b.dataset.flow === 'f' + FN));
-  let halted = false, ended = false;
-  const sleep = ms => new Promise((r, x) => setTimeout(() => halted ? x('halt') : r(), ms));   // [종료]를 누르면 다음 대기에서 멈춘다
+  let halted = false, ended = false, paused = false, wasOn = false;
+  const sleep = ms => new Promise((r, x) => { const go = () => halted ? x('halt') : paused ? setTimeout(go, 120) : r(); setTimeout(go, ms); });   // [재생 정지] 중엔 다음 대기에서 멈춰 있다가, [이어서 재생]하면 그 자리부터 계속
   const cur = document.createElement('div'); cur.className = 'fcur'; ph.appendChild(cur);
   const shield = document.createElement('div'); shield.className = 'fshield'; ph.appendChild(shield);
   document.documentElement.classList.add('flowing');
@@ -3234,14 +3234,14 @@ window.__nav = qs => { const inner = window.parent !== window && /[?&]inner=1/.t
     const nx = FN === '1' ? 2 : 1, app = /[?&]app=1/.test(location.search) ? '&app=1' : '';
     document.documentElement.classList.add('fended');   // 딤이 뜨면 위 [종료] 버튼은 숨김
     const el = document.createElement('div'); el.className = 'fend';
-    el.innerHTML = again ? `<p>${title}</p><button class="home light">나가기</button><button class="again dark">다시 재생</button><button class="go dark">Flow ${nx} 재생하기</button>`   // 중단: [나가기(흰색, 맨 위)] [다시 재생] [Flow ○ 재생하기]
+    el.innerHTML = again ? `<p>${title}</p><button class="home light">나가기</button><button class="again dark">이어서 재생</button><button class="go dark">Flow ${nx} 재생하기</button>`   // 중단: [나가기(흰색, 맨 위)] [다시 재생] [Flow ○ 재생하기]
       : `<p>${title}</p><button class="go">Flow ${nx} 재생하기</button><button class="home">나가기</button>`;
     ph.appendChild(el); void el.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
-    if (again) el.querySelector('.again').onclick = () => __nav('flow=' + FN + app);
+    if (again) el.querySelector('.again').onclick = () => { el.remove(); document.documentElement.classList.remove('fended'); if (wasOn) cur.classList.add('on'); paused = false; };   // [이어서 재생]: 멈춘 자리부터
     el.querySelector('.go').onclick = () => __nav('flow=' + nx + app);
     el.querySelector('.home').onclick = () => __nav(app ? 'app=1' : '');
     return el; };
-  window.__flowStop = () => { if (ended || halted) return; halted = true; cur.classList.remove('on'); document.querySelectorAll('.fend').forEach(x => x.remove()); panel('시연 중단', true); };
+  window.__flowStop = () => { if (ended || halted || paused) return; paused = true; wasOn = cur.classList.contains('on'); cur.classList.remove('on'); document.querySelectorAll('.fend').forEach(x => x.remove()); panel('시연 중단', true); };
   const finish = async () => { if (halted) return; ended = true; cur.classList.remove('on'); await sleep(900); cur.remove();
     const el = panel('시연 끝!', false), nx = FN === '1' ? 2 : 1, app = /[?&]app=1/.test(location.search) ? '&app=1' : '';
     setTimeout(() => shield.remove(), 900); };   // 시연 화면에서는 끝나도 기본 마우스 그대로 (커스텀 커서는 '직접 작동해보기'에서만)
