@@ -1418,6 +1418,11 @@
   html:not(.m-app) .flowtabs:not(.pinned){visibility:hidden}   /* PC: 폰 옆 자리를 잡기 전엔 안 보이게 (자리 튐 방지) */
   html.pre .phone .screen{visibility:hidden}   /* 첫 화면: 시안(J안)이 적용되기 전 예전 홈(산타 배너 등)이 잠깐 보이지 않게 */
   .m-app .screen,.m-app .chat{top:var(--mtop,-50px)}   /* 모바일: 상태바를 뺀 만큼 위로 올리되, 떠 있는 버튼 줄 높이만큼은 남긴다 */
+  /* 모바일: 아이폰 홈 인디케이터 자리만큼 띄워 둔 하단 여백을 줄여, 입력창·하단 탭을 브라우저 아래 막대 바로 위에 붙인다 */
+  .m-app .tabbar{bottom:8px!important}
+  .m-app .ask{bottom:80px!important}.m-app .ask.mini{bottom:76px!important}
+  .m-app .chat-bottom{padding-bottom:10px!important}
+  .m-app .toast{bottom:145px}
   .toolbar,.toolbar-cap,.arc,.arc-banner{display:none!important}
 </style>
 </head>
@@ -3034,7 +3039,7 @@
   render();
 
   window.__ready = true;
-  setVariant('j');   // 작업 중 파일은 G안만 — A~F안은 작업 아카이브(2026.12.17 19:08 보관본)에서 본다
+  setVariant('j'); if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // 작업 중 파일은 G안만 — A~F안은 작업 아카이브(2026.12.17 19:08 보관본)에서 본다
   document.documentElement.classList.remove('pre');   // 시안 적용 끝 → 이제 보여 준다
   { const dm = new URLSearchParams(location.search).get('demo');   // 확인용 바로가기: ?demo=chat | sheet | hero
     if (dm === 'chat') openChat({ text: '이번 달 택시비 얼마나 썼어?' });
